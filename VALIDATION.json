@@ -1,0 +1,42 @@
+{
+  "verified_local_date": "2026-12-18",
+  "timezone": "America/New_York",
+  "command": "python3 -m unittest -v test_inbox",
+  "exit_code": 0,
+  "tests_passed": 8,
+  "tests_failed": 0,
+  "test_run_seconds": 2.099,
+  "python": "3.12.16",
+  "sqlite": "3.55.0",
+  "dependencies": {
+    "fastapi": "0.141.1",
+    "starlette": "1.6.0",
+    "httpx": "0.28.1",
+    "pydantic": "2.13.4",
+    "uvicorn": "0.52.1"
+  },
+  "checks": [
+    "Matching retries and reordered object keys create one inbox row and one work row",
+    "Conflicting normalized payload under the same key is rejected",
+    "Thirty-two concurrent store calls across sixteen threads have one creator",
+    "Injected enqueue failure rolls back the inbox insert",
+    "Source namespaces distinguish equal event identifiers",
+    "FastAPI test client verifies accepted, duplicate, conflicting, and missing-id responses",
+    "Held write lock yields 503; a retry succeeds after lock release",
+    "HTTP regression: SQLITE_BUSY_RECOVERY and SQLITE_LOCKED_SHAREDCACHE yield 503 plus Retry-After; SQLITE_FULL, a string code, and None yield 500 without Retry-After"
+  ],
+  "warnings": [
+    "StarletteDeprecationWarning: Using httpx with starlette.testclient is deprecated; install httpx2 instead. Warning was not suppressed."
+  ],
+  "review_fix": {
+    "reason": "sqlite_errorcode may contain an extended result rather than only the primary code",
+    "implementation": "Check isinstance(code, int), then compare code & 0xFF with SQLITE_BUSY and SQLITE_LOCKED",
+    "primary_source": "https://www.sqlite.org/rescode.html",
+    "regression_scope": "One additional HTTP-contract test, with extended busy/locked, unrelated, noninteger, and missing-code subcases"
+  },
+  "limitations": [
+    "Synthetic local sample with no customer data or employer code",
+    "Provider authentication, background workers and external effects are not implemented",
+    "No claim of production deployment, performance benchmark, or independent human review"
+  ]
+}
